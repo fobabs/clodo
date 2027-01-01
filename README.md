@@ -16,7 +16,7 @@ A simple, command-line todo list application built in Rust. Manage your tasks wi
 
 1. **Prerequisites:**
 
-- Rust 1.56 or later is required: [Install Rust](https://www.rust-lang.org/tools/install).
+- Use a recent stable Rust toolchain (this project uses the Rust 2024 edition): [Install Rust](https://www.rust-lang.org/tools/install).
 - A terminal that supports ANSI color codes for the best experience.
 
 2. **Install clodo using Rust's package manager, cargo:**
@@ -114,7 +114,7 @@ Run the program with `clodo <command>`. Available commands:
       {
         "id": 1,
         "task": "Write final report",
-        "done": false
+        "completed": false
       }
     ],
     "next_id": 2
