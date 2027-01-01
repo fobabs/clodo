@@ -8,7 +8,10 @@ use std::{
 /// Loads the TodoList from a JSON file named "todos.json". If the file does not exist,
 /// an empty TodoList is returned.
 pub fn load_todos() -> Result<TodoList, Box<dyn std::error::Error>> {
-    let path = Path::new("todos.json");
+    load_from(Path::new("todos.json"))
+}
+
+fn load_from(path: &Path) -> Result<TodoList, Box<dyn std::error::Error>> {
     if !path.exists() {
         return Ok(TodoList::new());
     }
@@ -28,7 +31,10 @@ pub fn load_todos() -> Result<TodoList, Box<dyn std::error::Error>> {
 ///
 /// This function returns an error if the file cannot be created or written to.
 pub fn save_todos(todo_list: &TodoList) -> Result<(), Box<dyn std::error::Error>> {
-    let path = Path::new("todos.json");
+    save_to(Path::new("todos.json"), todo_list)
+}
+
+fn save_to(path: &Path, todo_list: &TodoList) -> Result<(), Box<dyn std::error::Error>> {
     let serialized = serde_json::to_string_pretty(&todo_list)?;
     let mut file = File::create(path)?;
     file.write_all(serialized.as_bytes())?;
@@ -42,23 +48,19 @@ mod tests {
     use tempfile::TempDir;
 
     #[test]
-    fn test_load_empty_file() {
+    fn test_load_missing_file() {
         let temp_dir = TempDir::new().unwrap();
-        let original_dir = std::env::current_dir().unwrap();
-        std::env::set_current_dir(temp_dir.path()).unwrap();
+        let path = temp_dir.path().join("todos.json");
 
-        let todo_list = load_todos().unwrap();
+        let todo_list = load_from(&path).unwrap();
         assert_eq!(todo_list.todos.len(), 0);
         assert_eq!(todo_list.next_id, 1);
-
-        std::env::set_current_dir(original_dir).unwrap();
     }
 
     #[test]
     fn test_save_and_load_todos() {
         let temp_dir = TempDir::new().unwrap();
-        let original_dir = std::env::current_dir().unwrap();
-        std::env::set_current_dir(temp_dir.path()).unwrap();
+        let path = temp_dir.path().join("todos.json");
 
         let todo_list = TodoList {
             todos: vec![Todo {
@@ -68,27 +70,20 @@ mod tests {
             }],
             next_id: 2,
         };
-        save_todos(&todo_list).unwrap();
+        save_to(&path, &todo_list).unwrap();
 
-        let loaded = load_todos().unwrap();
+        let loaded = load_from(&path).unwrap();
         assert_eq!(loaded, todo_list);
-
-        std::env::set_current_dir(original_dir).unwrap();
     }
 
     #[test]
     fn test_load_invalid_json() {
         let temp_dir = TempDir::new().unwrap();
-        let original_dir = std::env::current_dir().unwrap();
-        std::env::set_current_dir(temp_dir.path()).unwrap();
+        let path = temp_dir.path().join("todos.json");
 
-        let path = Path::new("todos.json");
-        let mut file = File::create(path).unwrap();
-        file.write_all(b"invalid json").unwrap();
+        std::fs::write(&path, b"invalid json").unwrap();
 
-        let result = load_todos();
+        let result = load_from(&path);
         assert!(result.is_err());
-
-        std::env::set_current_dir(original_dir).unwrap();
     }
 }

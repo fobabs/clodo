@@ -32,7 +32,7 @@ To contribute to `clodo`, set up your local development environment as follows:
   curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
   ```
 
-  Ensure you have Rust 1.56 or later:
+  Ensure you have a recent stable Rust toolchain (this project uses the Rust 2024 edition):
   
   ```bash
   rustc --version
